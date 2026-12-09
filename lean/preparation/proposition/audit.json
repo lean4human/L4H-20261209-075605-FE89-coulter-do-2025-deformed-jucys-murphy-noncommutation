@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At k=1 there is exactly one pair and the identity matching is the unique matching. The auxiliary empty matching type at k=0 is outside the target quantifier.",
+      "clause": "pair-partitions-and-identity",
+      "conclusion": "The piecewise partner map sends each even zero-based label to its successor and each odd label to its predecessor, giving exactly the consecutive identity matching.",
+      "definitions": "The map assigning each endpoint its partner is involutive and fixed-point-free. Its two-element orbits recover the unordered pairs uniquely.",
+      "dependencies": "Fin fixes the label interval and the subtype imposes the two pair-partition axioms. The identity partner uses only parity and finite bounds.",
+      "hypotheses": "The ambient matching type accepts every such map, with no restriction on pair order or on which pairs can occur.",
+      "nonvacuity": "At k=2 all three pairings are present, including (1 3 | 2 4) and (1 4 | 2 3) besides e₂.",
+      "quantifiers": "For each positive natural k, the labels run from 1 to 2k in the source and from 0 to 2k−1 in Lean.",
+      "scope_and_credit": "Definition 2.2 on p. 7 gives both the full matching set and the identity. The partner-map encoding omits only the display convention for ordering pairs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the swapped endpoints already form a pair, the relabeling fixes the entire matching and still contributes a summand to the operator.",
+      "clause": "transposition-relabeling",
+      "conclusion": "The resulting partner map is the match obtained by applying the source transposition to every pair.",
+      "definitions": "Conjugating the partner map by Equiv.swap changes both endpoints of each pair by the paper’s relabeling rule.",
+      "dependencies": "Equiv.swap is self-inverse, which preserves involutivity and the absence of fixed points under conjugation.",
+      "hypotheses": "The operator supplies distinct endpoints because the first zero-based index is strictly below 2i−2, and the second is 2i−2.",
+      "nonvacuity": "Swapping labels 1 and 3 takes (1 2 | 3 4) to (1 4 | 2 3), so this action also changes matchings.",
+      "quantifiers": "For each admissible operator index i and every a from 1 through 2i−2, the transposition acts on each of the matchings at level k.",
+      "scope_and_credit": "The group action is specified on p. 8 and used in Definition 5.1 on p. 33. The same transposition can be used in either direction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The maximum starts or is stored with even parity. A repeated visit has the same parity because the cycle length is even. The strict comparison keeps the first occurrence.",
+      "clause": "component-charges",
+      "conclusion": "Starting at x and taking the identity edge first visits the entire cycle before repeating. The scan of the first 2k positions reaches its maximum. The parity of the distance to that maximum is even precisely at positive vertices.",
+      "definitions": "The union of the two matchings is a two-edge-colored multigraph with one edge of each color incident to each vertex. Each alternating component is an even cycle.",
+      "dependencies": "The zero-based shift preserves label order. The walk alternates identity and matching partners, and List.range and foldl implement the finite maximum scan.",
+      "hypotheses": "For a shared pair the two parallel edges are retained. The alternating walk consequently traverses its component as a cycle of length two.",
+      "nonvacuity": "At the identity matching the smaller endpoint of each consecutive pair has negative charge and the larger endpoint has positive charge.",
+      "quantifiers": "The charge rule applies at every vertex of every output matching at each positive level.",
+      "scope_and_credit": "Definition 4.1, step 3(a–b), p. 21 defines the maximum-anchored bipartition. The scan is the Lean realization of that rule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a fixed matching under the transposition, the swapped endpoints are paired and have opposite signs. The returned weight is b in that case.",
+      "clause": "output-weights",
+      "conclusion": "The Boolean comparison in coulterDoWeight returns exactly ω(p, s·p) for the specific transposition s supplied by the sum.",
+      "definitions": "Definition 5.1 supplies the output as the first argument to ω. Definition 4.1 reads the charges on that argument and assigns 1 for equal signs and b for unequal signs.",
+      "dependencies": "This restriction uses only coulterDoCharge, unit and b. The paper proves the weight is independent of the choice of transposition joining two matchings.",
+      "hypotheses": "The input is the transposed output because the swap is its own inverse. Both matchings have the same positive level and a specified transposition connects them.",
+      "nonvacuity": "For the level-two swap (1 3) from e₂ to (1 4 | 2 3), both swapped endpoints have negative output charge and the weight is 1.",
+      "quantifiers": "The operator uses the weight once for each summand indexed by an admissible transposition and an output matching p.",
+      "scope_and_credit": "Definition 4.1, pp. 21–22, gives the rule. Definition 5.1, p. 33, uses only same-level transposition-related pairs, for which the zero and empty cases of the full weight function are unnecessary.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The index i=1 has no summands and gives the zero map. Index 0 and indices above k return zero and only add zero to the generator range.",
+      "clause": "linear-operators",
+      "conclusion": "Grouping the source sum by output yields the Lean coefficient formula. It retains one contribution per swap, even if multiple terms share an output.",
+      "definitions": "Since the matching set is finite, a function to the coefficient field gives the coordinates of a unique vector in the paper’s free vector space. For each fixed swap, input s·p contributes to output p.",
+      "dependencies": "The LinearMap fields verify additivity and scalar multiplication, and the finite sum uses the output weight and the relabeled input coefficient.",
+      "hypotheses": "The target instantiates the generic coefficient ring with RatFunc ℂ and the indeterminate with RatFunc.X. The index guard supplies both Fin bounds for the shifted endpoints.",
+      "nonvacuity": "At k=2 the expansion of J₂(e₂) has the two distinct transposed matchings as its outputs, both with coefficient one.",
+      "quantifiers": "For every level k and every index in 1 through k, the linear map has one term for each of the 2i−2 possible paper labels a.",
+      "scope_and_credit": "Definition 5.1 on p. 33 determines the operator and J₁ convention. The subscript here is i for the deformed operator, with 2i−1 the transposition endpoint.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The identity endomorphism gives eₖ and the zero endomorphism gives the zero vector. Adding the out-of-range zero operators leaves the generated subalgebra unchanged.",
+      "clause": "generated-orbit",
+      "conclusion": "The existential equality A(eₖ)=v gives exactly the orbit of Definition 5.3. Composing admitted generators preserves this orbit.",
+      "definitions": "The identity vector is the delta function at eₖ. Algebra.adjoin forms the unital subalgebra of the linear endomorphism algebra generated by the J operators.",
+      "dependencies": "The construction uses the matching delta vector, endomorphism composition and Mathlib’s generated unital subalgebra. It assumes no commutativity.",
+      "hypotheses": "The orbit includes all linear combinations of operator words acting on eₖ. The scalar field is the same as that of the ambient coefficient space.",
+      "nonvacuity": "At k=6 the word J₆J₆J₅J₄J₃ applied to e₆ lies in the orbit by closure of the generated algebra under products.",
+      "quantifiers": "For each k≥1, the membership relation ranges over all finite coefficient vectors obtained from an endomorphism in the generated algebra.",
+      "scope_and_credit": "Definition 5.3 on p. 34 defines this cyclic orbit. The full ambient space Vₖ is used as the codomain for the linear maps.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal indices give equality by reflexivity, and m=1 gives zero on both sides by linearity and J₁=0. The k=1 instance is included.",
+      "clause": "commutativity",
+      "conclusion": "The two nested applications Jₘ(Jₙ(v)) and Jₙ(Jₘ(v)) have the same order and positive equality as in Conjecture 5.4(a).",
+      "definitions": "RatFunc ℂ is the rational function field ℂ(b), and RatFunc.X supplies the single formal indeterminate b. Composition is read right to left.",
+      "dependencies": "The proposition depends on the frozen operator, orbit and RatFunc definitions. The separate disproof imports the pinned TrureTuring theorem.",
+      "hypotheses": "The only restrictions are positivity of k, the ordered index bounds and orbit membership. No eigenbasis or scalar specialization is assumed.",
+      "nonvacuity": "At level six the admissible indices 2 and 4 and the orbit word J₆J₆J₅J₄J₃e₆ produce differing coefficients at an actual pair partition.",
+      "quantifiers": "The quantifiers are all positive natural levels k, all 1≤m≤n≤k and all v in the orbit at that level.",
+      "scope_and_credit": "Xavier Coulter and Norman Do posed part (a) in the 2025 preprint and reported SageMath checks through k=5. TrureTuring supplied the later k=6 refutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "2916e83ce7333289a48e28aaf97838e63ec4398e60f87facc3712ceaf6c5b46d",
+  "repository": "lean4human/L4H-20261209-075605-FE89-coulter-do-2025-deformed-jucys-murphy-noncommutation",
+  "reviewer_operation": "site-review-ScAlMl7YgyrQKvzjALHtlr8qyA9VR6b2u_Jomqo5nU4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README states the entire assertion of Conjecture 5.4(a), with the definitions needed for its ordered commutation equality. Both publication languages retain the quantification over k, both indices and every vector in the algebra orbit over ℂ(b). Definitions 2.2 and 4.1 and the action on p. 8 determine the matching and weight rules. Definition 5.1 fixes the first weight argument as the output of each transposition, and Definition 5.3 fixes the orbit. The finite coefficient description retains all source summands and all orbit vectors. The source presents part (a) as a conjecture and reports small-level checks, while the later pinned theorem establishes the negation of this full positive target.",
+  "source_digest": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0",
+  "target_id": "proposition"
+}
