@@ -24,6 +24,30 @@
           "value": "若这些算子在该轨道上两两交换，就可在单位配对划分生成的子空间上把它们当作交换变量。原文据此提出了将对称函数代入这些算子的猜想。"
         }
       },
+      "review": {
+        "boundary_cases": "At k=1, J₁=0 and the identity generates its one-dimensional orbit. The diagonal index instances are included. A shared identity and matching pair gives a two-edge cycle. Zero operators outside the index interval leave the generated algebra unchanged.",
+        "correspondence": {
+          "conclusion": "The two compositions in reversed order agree at every vector in the indicated orbit, as equality of all matching coefficients.",
+          "correspondence": "The partner-map representation is bijective after shifting labels by one. In the alternating identity and matching cycle, parity of distance from the component maximum specifies the charges. Each swap is involutive, so the contributing input at output p is s·p and the source weight uses p. Taking the unital algebra of these same linear maps yields the stated orbit.",
+          "definitions": "Pair partitions and consecutive identity pairs use Definition 2.2. Relabeling is from p. 8. Definitions 4.1, 5.1 and 5.3 give the charge weights, the linear operators and the cyclic orbit.",
+          "hypotheses": "The level is a positive integer k, the two operator indices obey 1≤m≤n≤k, and the vector belongs to the orbit of the identity in the vector space over ℂ(b).",
+          "reviewer": "site-review-ScAlMl7YgyrQKvzjALHtlr8qyA9VR6b2u_Jomqo5nU4",
+          "scope": "The target is the full part (a), with b indeterminate and a positive target. The other parts of Conjecture 5.4 address simultaneous eigenvectors or their structure. Conjecture 5.8 concerns the sum of the operators and has a separate identifier.",
+          "source_statement": "Coulter–Do Conjecture 5.4(a), arXiv:2506.04002v1, §5.1, p. 34, also summarized in the first bullet of Conjecture D on p. 5."
+        },
+        "dependencies": "The Lean input imports Mathlib for finite labels and sums, linear endomorphisms, Algebra.adjoin and RatFunc. The interpretation follows the indicated source definitions. TrureTuring is a dependency of the separate proof file.",
+        "domains": "Levels and operator indices are natural numbers with the printed bounds. Pair partitions use Fin (2*k), vectors use all finite matching coefficients, and scalars use RatFunc ℂ.",
+        "evidence": {
+          "audit_sha256": "1e946c702f1c67141fb175052613129d1b7ba673d91b484b3fb4556bdbcd4a95",
+          "owner_pull_request": 1,
+          "proposal_sha256": "2916e83ce7333289a48e28aaf97838e63ec4398e60f87facc3712ceaf6c5b46d"
+        },
+        "nonvacuity": "The orbit contains eₖ by the unit of the algebra. At k=6 it also contains the witness J₆J₆J₅J₄J₃e₆, for which the two compositions have distinct polynomial coefficients.",
+        "preparer": "site-publication-2932fea35849f13712856da5453e44a54534c72b",
+        "reviewer": "site-review-ScAlMl7YgyrQKvzjALHtlr8qyA9VR6b2u_Jomqo5nU4",
+        "source_sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0",
+        "target_digest": "9b0e312f1ccde47afb7a6c8f43604b70e731a2c358555e60725d52e621946173"
+      },
       "source": {
         "authors": [
           "Xavier Coulter",
@@ -35,7 +59,7 @@
         "revision": "2932fea35849f13712856da5453e44a54534c72b",
         "sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "9b0e312f1ccde47afb7a6c8f43604b70e731a2c358555e60725d52e621946173"
     }
   }
