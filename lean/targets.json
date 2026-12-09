@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-075605-FE89-coulter-do-2025-deformed-jucys-murphy-noncommutation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every positive integer $k$, do the $b$-deformed Jucys–Murphy operators $\\mathcal J_1,\\ldots,\\mathcal J_k$ of Definition 5.1 commute on the cyclic orbit $\\mathcal X(k)$ of the identity pair partition defined in Definition 5.3? The conjecture asserts that\n$$\n\\mathcal J_m(\\mathcal J_n(v))=\\mathcal J_n(\\mathcal J_m(v))\n\\qquad\\text{for all }1\\le m\\le n\\le k\\text{ and all }v\\in\\mathcal X(k).\n$$",
+          "title": "Coulter–Do Conjecture 5.4(a) on commutativity of b-deformed Jucys–Murphy operators",
+          "value": "Commutativity on this orbit would allow the operators to be used as commuting variables on the subspace generated from the identity matching. This property underlies the paper’s proposed evaluation of symmetric functions in the operators."
+        },
+        "zh": {
+          "statement": "对每个正整数 $k$，定义 5.1 中的 $b$ 变形 Jucys–Murphy 算子 $\\mathcal J_1,\\ldots,\\mathcal J_k$ 在定义 5.3 所给的单位配对划分的循环轨道 $\\mathcal X(k)$ 上是否两两交换？猜想断言\n$$\n\\mathcal J_m(\\mathcal J_n(v))=\\mathcal J_n(\\mathcal J_m(v))\n\\qquad\\text{对所有 }1\\le m\\le n\\le k\\text{ 和所有 }v\\in\\mathcal X(k).\n$$",
+          "title": "Coulter–Do 猜想 5.4(a)（b 变形 Jucys–Murphy 算子的交换性）",
+          "value": "若这些算子在该轨道上两两交换，就可在单位配对划分生成的子空间上把它们当作交换变量。原文据此提出了将对称函数代入这些算子的猜想。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Xavier Coulter",
+          "Norman Do"
+        ],
+        "locator": "§5.1, Conjecture 5.4(a), p. 34 of arXiv:2506.04002v1. Definition 2.2 (p. 7), relabelling action (p. 8), Definitions 4.1 (pp. 21–22), 5.1 (p. 33), and 5.3 (p. 34).",
+        "path": "README.md",
+        "prior_credit": "Coulter and Do introduced the operators and report SageMath checks for 1 ≤ k ≤ 5. TrureTuring gives the k = 6 refutation over ℂ(b) in the pinned Lean theorem DeformedJucysMurphyNoncommutation.result.",
+        "revision": "2932fea35849f13712856da5453e44a54534c72b",
+        "sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0"
+      },
+      "state": "preparing",
+      "target_digest": "9b0e312f1ccde47afb7a6c8f43604b70e731a2c358555e60725d52e621946173"
+    }
+  }
 }
