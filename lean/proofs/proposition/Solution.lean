@@ -14,7 +14,10 @@ private theorem walk_eq {k : ℕ} (p : CoulterDoMatching k) (x : Fin (2 * k)) (n
 private theorem weight_eq {K : Type*} [One K] {k : ℕ}
     (b : K) (p : CoulterDoMatching k) (a c : Fin (2 * k)) :
     coulterDoWeight b p a c = weight b p a c := by
-  simp only [coulterDoWeight, weight, coulterDoCharge, charge, walk_eq]
+  have hcharge (x : Fin (2 * k)) : coulterDoCharge p x = charge p x := by
+    unfold coulterDoCharge charge
+    simp_rw [walk_eq]
+  by_cases h : charge p a = charge p c <;> simp [coulterDoWeight, weight, hcharge, h]
 
 private theorem operator_eq {K : Type*} [CommRing K] (b : K) (k i : ℕ) :
     coulterDoJ b k i = J b k i := by
@@ -28,7 +31,10 @@ private theorem orbit_eq {K : Type*} [CommRing K] (b : K) (k : ℕ) :
     coulterDoOrbit b k = X b k := by
   have generators_eq : coulterDoJ b k = J b k := funext (operator_eq b k)
   have identity_eq : coulterDoIdentityMatching k = e k := rfl
-  simp only [coulterDoOrbit, X, generators_eq, coulterDoIdentityVector, single, identity_eq]
+  have vector_eq : coulterDoIdentityVector (K := K) k = single (K := K) k := by
+    funext p
+    by_cases h : p = e k <;> simp [coulterDoIdentityVector, single, identity_eq, h]
+  simp only [coulterDoOrbit, X, generators_eq, vector_eq]
 
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   simpa only [wishpool_target_prop, claim, orbit_eq, operator_eq] using result
