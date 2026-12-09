@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $b$ be an indeterminate, let $\\mathcal P_k$ be the set of pair partitions of $\\{1,\\ldots,2k\\}$, and let $V_k=\\mathbb C(b)[\\mathcal P_k]$ be the vector space with this basis. Write $e_k=(1\\,2\\mid3\\,4\\mid\\cdots\\mid 2k-1\\,\\,2k)$ for the consecutive identity pair partition, also viewed as a basis vector of $V_k$.",
+      "id": "pair-partitions-and-identity",
+      "lean_fragment": "/-- Pair partitions as partner involutions on labels shifted down by one. -/\nabbrev CoulterDoMatching (k : ℕ) := {p : Fin (2 * k) → Fin (2 * k) //\n  Function.Involutive p ∧ ∀ x, p x ≠ x}\n/-- The partners of the consecutive identity pairs. -/\ndef coulterDoIdentityPartner (k : ℕ) (x : Fin (2 * k)) : Fin (2 * k) :=\n  ⟨if x.val % 2 = 0 then x.val + 1 else x.val - 1, by\n    have := x.isLt\n    split <;> omega⟩\n\ndef coulterDoIdentityMatching (k : ℕ) : CoulterDoMatching k := ⟨coulterDoIdentityPartner k, by\n  constructor\n  · intro x\n    apply Fin.ext\n    simp only [coulterDoIdentityPartner]\n    split <;> split <;> omega\n  · intro x h\n    have hh := congrArg Fin.val h\n    simp only [coulterDoIdentityPartner] at hh\n    split at hh <;> omega⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The transposition $s_{a,i}=(a\\;\\;2i-1)$ acts by relabelling the endpoints of the pairs.",
+      "id": "transposition-relabeling",
+      "lean_fragment": "/-- Relabelling by the transposition of two endpoints. -/\ndef coulterDoSwap {k} (a c : Fin (2 * k)) (p : CoulterDoMatching k) : CoulterDoMatching k :=\n  ⟨fun x => Equiv.swap a c (p.val (Equiv.swap a c x)), by\n    constructor\n    · intro x\n      simp only [Equiv.swap_apply_self]\n      rw [p.property.1, Equiv.swap_apply_self]\n    · intro x h\n      have hh := congrArg (Equiv.swap a c) h\n      simp only [Equiv.swap_apply_self] at hh\n      exact p.property.2 _ hh⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "To compute $\\omega^{(b)}(s_{a,i}\\cdot\\pi,\\pi)$, form the graph whose edges are the pairs of $e_k$ and of the output matching $s_{a,i}\\cdot\\pi$, keeping both edges when a pair occurs in both matchings. Assign positive charge to the largest label of each component and alternate charges along the edges.",
+      "id": "component-charges",
+      "lean_fragment": "/-- Follow alternating identity and matching edges, starting with an identity edge. -/\ndef coulterDoWalk {k} (p : CoulterDoMatching k) (x : Fin (2 * k)) : ℕ → Fin (2 * k)\n  | 0 => x\n  | n + 1 => if n % 2 = 0 then coulterDoIdentityPartner k (coulterDoWalk p x n) else p.val (coulterDoWalk p x n)\n\n/-- The parity of the position of the component maximum in the walk gives the\ncharge of the starting vertex. Here true denotes positive. -/\ndef coulterDoCharge {k} (p : CoulterDoMatching k) (x : Fin (2 * k)) : Bool :=\n  let best := (List.range (2 * k)).foldl (fun best n =>\n    let u := (coulterDoWalk p x n).val\n    if best.1 < u then (u, n % 2 == 0) else best) (x.val, true)\n  best.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "To compute $\\omega^{(b)}(s_{a,i}\\cdot\\pi,\\pi)$, form the graph whose edges are the pairs of $e_k$ and of the output matching $s_{a,i}\\cdot\\pi$, keeping both edges when a pair occurs in both matchings. Assign positive charge to the largest label of each component and alternate charges along the edges. The weight is $1$ when the charges of $a$ and $2i-1$ agree, and $b$ otherwise.",
+      "id": "output-weights",
+      "lean_fragment": "/-- Definition 4.1 applied to the output matching and its transposed input. -/\ndef coulterDoWeight {K : Type*} [One K] (b : K) {k} (p : CoulterDoMatching k) (a c : Fin (2 * k)) : K :=\n  if coulterDoCharge p a = coulterDoCharge p c then 1 else b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $b$ be an indeterminate, let $\\mathcal P_k$ be the set of pair partitions of $\\{1,\\ldots,2k\\}$, and let $V_k=\\mathbb C(b)[\\mathcal P_k]$ be the vector space with this basis. Write $e_k=(1\\,2\\mid3\\,4\\mid\\cdots\\mid 2k-1\\,\\,2k)$ for the consecutive identity pair partition, also viewed as a basis vector of $V_k$. The transposition $s_{a,i}=(a\\;\\;2i-1)$ acts by relabelling the endpoints of the pairs. For a basis matching $\\pi$, set\n$$\n\\mathcal J_i(\\pi)=\\sum_{a=1}^{2i-2}\\omega^{(b)}(s_{a,i}\\cdot\\pi,\\pi)\\,s_{a,i}\\cdot\\pi\n\\qquad (1\\le i\\le k).\n$$\nExtend linearly over $\\mathbb C(b)$. The empty sum gives $\\mathcal J_1=0$.",
+      "id": "linear-operators",
+      "lean_fragment": "/-- Definition 5.1 in coefficient form. Each transposition is an involution, so\nits contribution at an output matching comes from the transposed input.\nIndices outside 1 through k yield the zero operator. -/\ndef coulterDoJ {K : Type*} [CommRing K] (b : K) (k i : ℕ) :\n    (CoulterDoMatching k → K) →ₗ[K] (CoulterDoMatching k → K) where\n  toFun w p := if hi : 0 < i ∧ i ≤ k then\n    ∑ a : Fin (2*i-2),\n      let aa : Fin (2 * k) := ⟨a.val, by omega⟩\n      let c : Fin (2 * k) := ⟨2*i-2, by omega⟩\n      coulterDoWeight b p aa c * w (coulterDoSwap aa c p)\n    else 0\n  map_add' u v := by\n    funext p\n    simp only [Pi.add_apply]\n    split\n    · simp [mul_add, Finset.sum_add_distrib]\n    · simp\n  map_smul' r w := by\n    funext p\n    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]\n    split\n    · simp [Finset.mul_sum, mul_left_comm]\n    · simp",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A_k$ be the unital $\\mathbb C(b)$-subalgebra of $\\operatorname{End}_{\\mathbb C(b)}(V_k)$ generated by $\\mathcal J_1,\\ldots,\\mathcal J_k$. Then $\\mathcal X(k)=\\{A(e_k)\\mid A\\in A_k\\}$.",
+      "id": "generated-orbit",
+      "lean_fragment": "def coulterDoIdentityVector {K : Type*} [Zero K] [One K] (k : ℕ) : CoulterDoMatching k → K :=\n  fun p => if p = coulterDoIdentityMatching k then 1 else 0\n\n/-- The orbit of the identity basis vector under the generated unital algebra. -/\nnoncomputable def coulterDoOrbit {K : Type*} [CommRing K] (b : K) (k : ℕ) : Set (CoulterDoMatching k → K) :=\n  {v | ∃ A ∈ Algebra.adjoin K (Set.range (coulterDoJ b k)), A (coulterDoIdentityVector k) = v}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every positive integer $k$, do the $b$-deformed Jucys–Murphy operators $\\mathcal J_1,\\ldots,\\mathcal J_k$ of Definition 5.1 commute on the cyclic orbit $\\mathcal X(k)$ of the identity pair partition defined in Definition 5.3? The conjecture asserts that\n$$\n\\mathcal J_m(\\mathcal J_n(v))=\\mathcal J_n(\\mathcal J_m(v))\n\\qquad\\text{for all }1\\le m\\le n\\le k\\text{ and all }v\\in\\mathcal X(k).\n$$",
+      "id": "commutativity",
+      "lean_fragment": "/-- Coulter–Do Conjecture 5.4(a). -/\nnoncomputable def wishpool_target_prop : Prop :=\n  ∀ k, 1 ≤ k → ∀ m n, 1 ≤ m → m ≤ n → n ≤ k →\n    ∀ v ∈ coulterDoOrbit (RatFunc.X : RatFunc ℂ) k,\n      coulterDoJ RatFunc.X k m (coulterDoJ RatFunc.X k n v) =\n      coulterDoJ RatFunc.X k n (coulterDoJ RatFunc.X k m v)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2932fea35849f13712856da5453e44a54534c72b",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the full positive Conjecture 5.4(a) over the rational function field using finite matching coordinates and the orbit under a generated unital algebra.",
+      "credit": "Xavier Coulter and Norman Do posed Conjecture 5.4(a) in arXiv:2506.04002v1 (2025), §5.1, p. 34, and reported checks through k=5 on p. 35. TrureTuring later refuted it at k=6 in DeformedJucysMurphyNoncommutation.result.",
+      "motivation": "Commutativity on the cyclic orbit would justify evaluating symmetric functions of the operators there, as proposed in Conjecture 5.7(b).",
+      "statement": "For every positive integer $k$, do the $b$-deformed Jucys–Murphy operators $\\mathcal J_1,\\ldots,\\mathcal J_k$ of Definition 5.1 commute on the cyclic orbit $\\mathcal X(k)$ of the identity pair partition defined in Definition 5.3? The conjecture asserts that\n$$\n\\mathcal J_m(\\mathcal J_n(v))=\\mathcal J_n(\\mathcal J_m(v))\n\\qquad\\text{for all }1\\le m\\le n\\le k\\text{ and all }v\\in\\mathcal X(k).\n$$",
+      "title": "Coulter–Do Conjecture 5.4(a) on commutativity of b-deformed Jucys–Murphy operators"
+    },
+    "zh": {
+      "contribution": "Lean 目标保留猜想 5.4(a) 的完整正向等式，以配对划分上的有限坐标表示有理函数域上的向量，并用算子生成的含幺代数定义轨道。",
+      "credit": "Xavier Coulter 和 Norman Do 在 2025 年预印本 arXiv:2506.04002v1 第 34 页提出猜想 5.4(a)，并在第 35 页报告了 k≤5 的检查。TrureTuring 后来在 DeformedJucysMurphyNoncommutation.result 给出 k=6 的否证。",
+      "motivation": "如果这些算子在循环轨道上两两交换，就可以在该轨道上按猜想 5.7(b) 的设想代入对称函数。",
+      "statement": "对每个正整数 $k$，定义 5.1 中的 $b$ 变形 Jucys–Murphy 算子 $\\mathcal J_1,\\ldots,\\mathcal J_k$ 在定义 5.3 所给的单位配对划分的循环轨道 $\\mathcal X(k)$ 上是否两两交换？猜想断言\n$$\n\\mathcal J_m(\\mathcal J_n(v))=\\mathcal J_n(\\mathcal J_m(v))\n\\qquad\\text{对所有 }1\\le m\\le n\\le k\\text{ 和所有 }v\\in\\mathcal X(k).\n$$",
+      "title": "Coulter–Do 猜想 5.4(a)（b 变形 Jucys–Murphy 算子的交换性）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-075605-FE89-coulter-do-2025-deformed-jucys-murphy-noncommutation",
+  "review_scope": {
+    "boundary_cases": "At k=1, J₁=0 and the identity generates its one-dimensional orbit. The diagonal index instances are included. A shared identity and matching pair gives a two-edge cycle. Zero operators outside the index interval leave the generated algebra unchanged.",
+    "correspondence": {
+      "conclusion": "The two compositions in reversed order agree at every vector in the indicated orbit, as equality of all matching coefficients.",
+      "correspondence": "The partner-map representation is bijective after shifting labels by one. In the alternating identity and matching cycle, parity of distance from the component maximum specifies the charges. Each swap is involutive, so the contributing input at output p is s·p and the source weight uses p. Taking the unital algebra of these same linear maps yields the stated orbit.",
+      "definitions": "Pair partitions and consecutive identity pairs use Definition 2.2. Relabeling is from p. 8. Definitions 4.1, 5.1 and 5.3 give the charge weights, the linear operators and the cyclic orbit.",
+      "hypotheses": "The level is a positive integer k, the two operator indices obey 1≤m≤n≤k, and the vector belongs to the orbit of the identity in the vector space over ℂ(b).",
+      "reviewer": "site-review-ScAlMl7YgyrQKvzjALHtlr8qyA9VR6b2u_Jomqo5nU4",
+      "scope": "The target is the full part (a), with b indeterminate and a positive target. The other parts of Conjecture 5.4 address simultaneous eigenvectors or their structure. Conjecture 5.8 concerns the sum of the operators and has a separate identifier.",
+      "source_statement": "Coulter–Do Conjecture 5.4(a), arXiv:2506.04002v1, §5.1, p. 34, also summarized in the first bullet of Conjecture D on p. 5."
+    },
+    "dependencies": "The Lean input imports Mathlib for finite labels and sums, linear endomorphisms, Algebra.adjoin and RatFunc. The interpretation follows the indicated source definitions. TrureTuring is a dependency of the separate proof file.",
+    "domains": "Levels and operator indices are natural numbers with the printed bounds. Pair partitions use Fin (2*k), vectors use all finite matching coefficients, and scalars use RatFunc ℂ.",
+    "nonvacuity": "The orbit contains eₖ by the unit of the algebra. At k=6 it also contains the witness J₆J₆J₅J₄J₃e₆, for which the two compositions have distinct polynomial coefficients.",
+    "preparer": "site-publication-2932fea35849f13712856da5453e44a54534c72b",
+    "reviewer": "site-review-ScAlMl7YgyrQKvzjALHtlr8qyA9VR6b2u_Jomqo5nU4",
+    "source_sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0",
+    "target_digest": "9b0e312f1ccde47afb7a6c8f43604b70e731a2c358555e60725d52e621946173"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Xavier Coulter",
+      "Norman Do"
+    ],
+    "locator": "§5.1, Conjecture 5.4(a), p. 34 of arXiv:2506.04002v1. Definition 2.2 (p. 7), relabelling action (p. 8), Definitions 4.1 (pp. 21–22), 5.1 (p. 33), and 5.3 (p. 34).",
+    "path": "README.md",
+    "prior_credit": "Coulter and Do introduced the operators and report SageMath checks for 1 ≤ k ≤ 5. TrureTuring gives the k = 6 refutation over ℂ(b) in the pinned Lean theorem DeformedJucysMurphyNoncommutation.result.",
+    "revision": "2932fea35849f13712856da5453e44a54534c72b",
+    "sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0"
+  },
+  "source_digest": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0",
+  "sources": {
+    "README.md": {
+      "sha256": "3ff53718881ddc248a8d24180af5cf4c24aad85696104bd4ffb448eb550225b0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Polynomial\n\n/-- Pair partitions as partner involutions on labels shifted down by one. -/\nabbrev CoulterDoMatching (k : ℕ) := {p : Fin (2 * k) → Fin (2 * k) //\n  Function.Involutive p ∧ ∀ x, p x ≠ x}\n/-- The partners of the consecutive identity pairs. -/\ndef coulterDoIdentityPartner (k : ℕ) (x : Fin (2 * k)) : Fin (2 * k) :=\n  ⟨if x.val % 2 = 0 then x.val + 1 else x.val - 1, by\n    have := x.isLt\n    split <;> omega⟩\n\ndef coulterDoIdentityMatching (k : ℕ) : CoulterDoMatching k := ⟨coulterDoIdentityPartner k, by\n  constructor\n  · intro x\n    apply Fin.ext\n    simp only [coulterDoIdentityPartner]\n    split <;> split <;> omega\n  · intro x h\n    have hh := congrArg Fin.val h\n    simp only [coulterDoIdentityPartner] at hh\n    split at hh <;> omega⟩\n\nprivate instance instDecidableEqCoulterDoMatching (k : ℕ) : DecidableEq (CoulterDoMatching k) :=\n  inferInstanceAs (DecidableEq (Subtype _))\n\n/-- Relabelling by the transposition of two endpoints. -/\ndef coulterDoSwap {k} (a c : Fin (2 * k)) (p : CoulterDoMatching k) : CoulterDoMatching k :=\n  ⟨fun x => Equiv.swap a c (p.val (Equiv.swap a c x)), by\n    constructor\n    · intro x\n      simp only [Equiv.swap_apply_self]\n      rw [p.property.1, Equiv.swap_apply_self]\n    · intro x h\n      have hh := congrArg (Equiv.swap a c) h\n      simp only [Equiv.swap_apply_self] at hh\n      exact p.property.2 _ hh⟩\n\n/-- Follow alternating identity and matching edges, starting with an identity edge. -/\ndef coulterDoWalk {k} (p : CoulterDoMatching k) (x : Fin (2 * k)) : ℕ → Fin (2 * k)\n  | 0 => x\n  | n + 1 => if n % 2 = 0 then coulterDoIdentityPartner k (coulterDoWalk p x n) else p.val (coulterDoWalk p x n)\n\n/-- The parity of the position of the component maximum in the walk gives the\ncharge of the starting vertex. Here true denotes positive. -/\ndef coulterDoCharge {k} (p : CoulterDoMatching k) (x : Fin (2 * k)) : Bool :=\n  let best := (List.range (2 * k)).foldl (fun best n =>\n    let u := (coulterDoWalk p x n).val\n    if best.1 < u then (u, n % 2 == 0) else best) (x.val, true)\n  best.2\n\n/-- Definition 4.1 applied to the output matching and its transposed input. -/\ndef coulterDoWeight {K : Type*} [One K] (b : K) {k} (p : CoulterDoMatching k) (a c : Fin (2 * k)) : K :=\n  if coulterDoCharge p a = coulterDoCharge p c then 1 else b\n\n/-- Definition 5.1 in coefficient form. Each transposition is an involution, so\nits contribution at an output matching comes from the transposed input.\nIndices outside 1 through k yield the zero operator. -/\ndef coulterDoJ {K : Type*} [CommRing K] (b : K) (k i : ℕ) :\n    (CoulterDoMatching k → K) →ₗ[K] (CoulterDoMatching k → K) where\n  toFun w p := if hi : 0 < i ∧ i ≤ k then\n    ∑ a : Fin (2*i-2),\n      let aa : Fin (2 * k) := ⟨a.val, by omega⟩\n      let c : Fin (2 * k) := ⟨2*i-2, by omega⟩\n      coulterDoWeight b p aa c * w (coulterDoSwap aa c p)\n    else 0\n  map_add' u v := by\n    funext p\n    simp only [Pi.add_apply]\n    split\n    · simp [mul_add, Finset.sum_add_distrib]\n    · simp\n  map_smul' r w := by\n    funext p\n    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]\n    split\n    · simp [Finset.mul_sum, mul_left_comm]\n    · simp\n\ndef coulterDoIdentityVector {K : Type*} [Zero K] [One K] (k : ℕ) : CoulterDoMatching k → K :=\n  fun p => if p = coulterDoIdentityMatching k then 1 else 0\n\n/-- The orbit of the identity basis vector under the generated unital algebra. -/\nnoncomputable def coulterDoOrbit {K : Type*} [CommRing K] (b : K) (k : ℕ) : Set (CoulterDoMatching k → K) :=\n  {v | ∃ A ∈ Algebra.adjoin K (Set.range (coulterDoJ b k)), A (coulterDoIdentityVector k) = v}\n\n/-- Coulter–Do Conjecture 5.4(a). -/\nnoncomputable def wishpool_target_prop : Prop :=\n  ∀ k, 1 ≤ k → ∀ m n, 1 ≤ m → m ≤ n → n ≤ k →\n    ∀ v ∈ coulterDoOrbit (RatFunc.X : RatFunc ℂ) k,\n      coulterDoJ RatFunc.X k m (coulterDoJ RatFunc.X k n v) =\n      coulterDoJ RatFunc.X k n (coulterDoJ RatFunc.X k m v)\n",
+    "state": "preparing",
+    "target_digest": "9b0e312f1ccde47afb7a6c8f43604b70e731a2c358555e60725d52e621946173"
+  },
+  "target_id": "proposition"
+}
